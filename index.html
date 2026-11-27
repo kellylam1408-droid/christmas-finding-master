@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Christmas – Finding Master Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#091a18;--panel:#102522;--panel2:#17332e;--gold:#e8bd72;--cream:#fff8e9;--muted:#a9beb5;--red:#c84b4b;--green:#5db58b}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 80% 0%,#24463a 0,transparent 32%),linear-gradient(135deg,#071411,#102b25 60%,#071411);color:var(--cream);font-family:'DM Sans',sans-serif;min-height:100vh}
+    .wrap{max-width:1060px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:38px}
+    .brand{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:800}.pill{border:1px solid #547268;border-radius:99px;padding:8px 13px;color:var(--muted);font-size:12px}
+    header{text-align:center;margin:25px auto 34px;max-width:700px}.eyebrow{color:var(--gold);letter-spacing:4px;text-transform:uppercase;font-size:11px;font-weight:800}
+    h1{font-family:'Playfair Display',serif;font-size:clamp(38px,7vw,66px);line-height:1.02;margin:14px 0 12px}h1 span{color:var(--gold)}.sub{color:var(--muted);line-height:1.6}
+    .panel{background:linear-gradient(145deg,rgba(22,51,45,.96),rgba(12,34,30,.96));border:1px solid #31544a;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0005}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{background:transparent;border:1px solid #426258;color:var(--muted);padding:10px 16px;border-radius:999px;cursor:pointer;font:600 13px inherit}.tab.active{background:var(--gold);color:#18251e;border-color:var(--gold)}
+    label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin:14px 0 7px}input,textarea,select{width:100%;padding:13px 14px;background:#071b17;border:1px solid #45645a;border-radius:10px;color:var(--cream);font:inherit;outline:none}textarea{min-height:110px;resize:vertical}
+    button{border:0;border-radius:10px;padding:13px 18px;background:var(--gold);color:#1a261f;font:800 13px 'DM Sans';cursor:pointer}button.secondary{background:#24473e;color:var(--cream);border:1px solid #527267}button.danger{background:#713a36;color:white}button:disabled{opacity:.5;cursor:not-allowed}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.status{margin-top:14px;padding:12px 14px;border-radius:10px;background:#102f27;color:#bde5ce;font-size:13px}.status.error{background:#402321;color:#ffd1c9}
+    .result{text-align:center;padding:22px 10px}.role{font-family:'Playfair Display',serif;font-size:42px;color:var(--gold);margin:10px 0}.smallcaps{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}.card{background:#0a211c;border:1px solid #34564b;border-radius:14px;padding:16px}.card h3{margin:0 0 8px;font-size:14px;color:var(--gold)}.card p{white-space:pre-wrap;color:#d6e3dc;font-size:13px;line-height:1.55;margin:0}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.announcement{border-left:3px solid var(--gold);padding:12px 14px;background:#0a211c;border-radius:0 10px 10px 0;margin:10px 0}.announcement strong{display:block;color:var(--gold);font-size:13px;margin-bottom:5px}.announcement p{margin:0;white-space:pre-wrap;font-size:13px;line-height:1.55;color:#e0e9e4}
+    .section-title{font-family:'Playfair Display',serif;font-size:24px;margin:0 0 12px}.muted{color:var(--muted)}footer{text-align:center;color:#7f9b90;font-size:11px;margin-top:28px}
+    @media(max-width:650px){.row{grid-template-columns:1fr}.panel{padding:18px}.top{margin-bottom:20px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">ASHLEY · CHRISTMAS EVENT</div><div class="pill">FINDING MASTER GAME</div></div>
+  <header><div class="eyebrow">A little mystery. A lot of Christmas spirit.</div><h1>FINDING <span>MASTER</span></h1><p class="sub">Enter your Employee ID to discover your role and receive game instructions.</p></header>
+
+  <main class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="employee">Employee</button>
+      <button class="tab" data-tab="admin">Admin</button>
+    </div>
+
+    <section id="employee">
+      <h2 class="section-title">Discover your role</h2>
+      <label for="employeeId">Employee ID</label>
+      <input id="employeeId" placeholder="Enter your Employee ID" autocomplete="off" />
+      <div class="actions"><button id="lookupBtn">REVEAL MY ROLE</button></div>
+      <div id="employeeStatus" aria-live="polite"></div>
+      <div id="employeeResult" class="hidden"></div>
+      <div id="employeeAnnouncements" class="hidden"></div>
+      <p class="note">Your Employee ID is used to look up your assigned role. Please do not share your result with other players if the game organizer asks you to keep it secret.</p>
+    </section>
+
+    <section id="admin" class="hidden">
+      <div id="adminLogin">
+        <h2 class="section-title">Admin access</h2>
+        <p class="muted" style="font-size:13px">Sign in using the admin account created in Supabase Authentication.</p>
+        <label>Email</label><input id="adminEmail" type="email" placeholder="admin@company.com">
+        <label>Password</label><input id="adminPassword" type="password" placeholder="Password">
+        <div class="actions"><button id="loginBtn">SIGN IN</button></div>
+      </div>
+      <div id="adminPanel" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 class="section-title">Admin announcement center</h2><button class="secondary" id="logoutBtn">LOG OUT</button>
+        </div>
+        <div class="row">
+          <div>
+            <label>Announcement title</label><input id="annTitle" placeholder="e.g. Master instructions are ready">
+          </div>
+          <div>
+            <label>Send to</label><select id="annAudience"><option value="all">All employees</option><option value="master">Game Masters only</option><option value="player">Players only</option></select>
+          </div>
+        </div>
+        <label>Message / game instructions</label><textarea id="annBody" placeholder="Write the announcement or game instructions here..."></textarea>
+        <div class="actions"><button id="publishBtn">PUBLISH ANNOUNCEMENT</button></div>
+        <div id="adminStatus" aria-live="polite"></div>
+        <hr style="border:0;border-top:1px solid #31544a;margin:24px 0">
+        <h3 style="font-size:15px">Published announcements</h3>
+        <div id="adminAnnouncements"></div>
+      </div>
+    </section>
+  </main>
+  <footer>CHRISTMAS · FINDING MASTER GAME · HAVE FUN & GOOD LUCK</footer>
+</div>
+
+<script>
+  // 1) Paste your Supabase Project URL and anon/public key here.
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  const configured = !SUPABASE_URL.startsWith("YOUR_") && !SUPABASE_ANON_KEY.startsWith("YOUR_");
+  const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  const $ = (id) => document.getElementById(id);
+  function showStatus(id, message, error=false){$(id).innerHTML = `<div class="status ${error?'error':''}">${escapeHtml(message)}</div>`;}
+  function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function needConfig(){if(!db){showStatus('employeeStatus','Website chưa được kết nối Supabase. Vui lòng hoàn tất bước cấu hình trong README.',true);return false;}return true;}
+
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+    $('employee').classList.toggle('hidden',btn.dataset.tab!=='employee');
+    $('admin').classList.toggle('hidden',btn.dataset.tab!=='admin');
+  }));
+
+  async function getProfile(employeeId){
+    // Uses the safe, read-only RPC created by supabase/setup.sql.
+    const {data,error}=await db.rpc('lookup_game_profile',{p_employee_id:employeeId});
+    if(error) throw error;
+    return Array.isArray(data)?data[0]:data;
+  }
+  async function loadAnnouncements(role){
+    const {data,error}=await db.from('game_announcements').select('id,title,message,audience,created_at').eq('is_published',true).in('audience',['all',role]).order('created_at',{ascending:false});
+    if(error) throw error;
+    return data||[];
+  }
+  function renderAnnouncements(target,items){
+    $(target).innerHTML = `<h3 style="font-size:15px;margin:22px 0 10px">Announcements & updates</h3>`+
+      (items.length?items.map(a=>`<div class="announcement"><strong>${escapeHtml(a.title)}</strong><p>${escapeHtml(a.message)}</p></div>`).join(''):'<p class="note">No announcements yet.</p>');
+    $(target).classList.remove('hidden');
+  }
+
+  $('lookupBtn').addEventListener('click',async()=>{
+    if(!needConfig())return;
+    const id=$('employeeId').value.trim();
+    if(!id){showStatus('employeeStatus','Please enter your Employee ID.',true);return;}
+    $('lookupBtn').disabled=true;$('employeeResult').classList.add('hidden');$('employeeAnnouncements').classList.add('hidden');
+    try{
+      const p=await getProfile(id);
+      if(!p){showStatus('employeeStatus','Employee ID not found or not active. Please contact HR.',true);return;}
+      const role=String(p.assigned_role||'').toLowerCase();
+      if(!['master','player'].includes(role)){showStatus('employeeStatus','Your role has not been assigned yet. Please contact the organizer.',true);return;}
+      $('employeeResult').innerHTML=`<div class="result"><div class="smallcaps">Your assigned role</div><div class="role">${role==='master'?'GAME MASTER':'PLAYER'}</div><div class="muted">${escapeHtml(p.full_name||'')}</div>${role==='master'&&p.game_name?`<div class="card" style="text-align:left;margin-top:20px"><h3>Your assigned mini game</h3><p><b>${escapeHtml(p.game_name)}</b></p>${p.game_location?`<p style="margin-top:8px">Location: ${escapeHtml(p.game_location)}</p>`:''}${p.game_instructions?`<p style="margin-top:8px">${escapeHtml(p.game_instructions)}</p>`:''}</div>`:''}</div>`;
+      $('employeeResult').classList.remove('hidden');
+      showStatus('employeeStatus','Role successfully retrieved.');
+      const announcements=await loadAnnouncements(role);
+      renderAnnouncements('employeeAnnouncements',announcements);
+    }catch(e){showStatus('employeeStatus',e.message||'Unable to retrieve your role.',true);}
+    finally{$('lookupBtn').disabled=false;}
+  });
+
+  $('loginBtn').addEventListener('click',async()=>{
+    if(!needConfig())return;
+    const email=$('adminEmail').value.trim(),password=$('adminPassword').value;
+    const {error}=await db.auth.signInWithPassword({email,password});
+    if(error){showStatus('adminLogin',error.message,true);return;}
+    await showAdmin();
+  });
+  async function showAdmin(){
+    const {data:{session}}=await db.auth.getSession();
+    if(!session)return;
+    $('adminLogin').classList.add('hidden');$('adminPanel').classList.remove('hidden');
+    await refreshAdminAnnouncements();
+  }
+  async function refreshAdminAnnouncements(){
+    const {data,error}=await db.from('game_announcements').select('id,title,message,audience,is_published,created_at').order('created_at',{ascending:false});
+    if(error){showStatus('adminStatus',error.message,true);return;}
+    $('adminAnnouncements').innerHTML=(data||[]).map(a=>`<div class="announcement"><strong>${escapeHtml(a.title)} · ${escapeHtml(a.audience)} · ${a.is_published?'Published':'Draft'}</strong><p>${escapeHtml(a.message)}</p><div class="actions"><button class="secondary" onclick="togglePublish('${a.id}',${!a.is_published})">${a.is_published?'Unpublish':'Publish'}</button><button class="danger" onclick="deleteAnnouncement('${a.id}')">Delete</button></div></div>`).join('')||'<p class="note">No announcements created.</p>';
+  }
+  $('publishBtn').addEventListener('click',async()=>{
+    const title=$('annTitle').value.trim(),message=$('annBody').value.trim(),audience=$('annAudience').value;
+    if(!title||!message){showStatus('adminStatus','Please enter both title and message.',true);return;}
+    $('publishBtn').disabled=true;
+    const {error}=await db.from('game_announcements').insert({title,message,audience,is_published:true});
+    $('publishBtn').disabled=false;
+    if(error){showStatus('adminStatus',error.message,true);return;}
+    $('annTitle').value='';$('annBody').value='';showStatus('adminStatus','Announcement published.');await refreshAdminAnnouncements();
+  });
+  window.togglePublish=async(id,value)=>{const {error}=await db.from('game_announcements').update({is_published:value}).eq('id',id);if(error)showStatus('adminStatus',error.message,true);else await refreshAdminAnnouncements();};
+  window.deleteAnnouncement=async(id)=>{if(!confirm('Delete this announcement?'))return;const {error}=await db.from('game_announcements').delete().eq('id',id);if(error)showStatus('adminStatus',error.message,true);else await refreshAdminAnnouncements();};
+  $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();$('adminPanel').classList.add('hidden');$('adminLogin').classList.remove('hidden');});
+  if(configured){db.auth.onAuthStateChange((_event,session)=>{if(session)showAdmin();});}
+</script>
+</body>
+</html>
